@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+
+/* El color se reserva para las personas (--p0…--p7). Todo lo demás es tinta y papel. */
+:root {
+  color-scheme: light;
+  --ground: #eef0ee;
+  --surface: #fbfcfb;
+  --ink: #17201c;
+  --muted: #55605a;
+  --line: #cbd2cd;
+  --danger: #a3271f;
+  --on-person: #ffffff;
+  --p0: #0b6e8a;
+  --p1: #a8410f;
+  --p2: #6a3fb0;
+  --p3: #2c7031;
+  --p4: #b0246a;
+  --p5: #7a5a00;
+  --p6: #2b56b8;
+  --p7: #8a3b3b;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #121614;
+  --surface: #1c2320;
+  --ink: #e6ebe8;
+  --muted: #9ca8a1;
+  --line: #333d38;
+  --danger: #ff9a8f;
+  --on-person: #121614;
+  --p0: #5cc4e0;
+  --p1: #f59a68;
+  --p2: #bda0f2;
+  --p3: #7fcb85;
+  --p4: #f28dbd;
+  --p5: #dcb948;
+  --p6: #92b2fb;
+  --p7: #e2a0a0;
+}
+
+@theme inline {
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(10 14 12 / 0.45);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-9 items-center justify-center rounded border border-line bg-surface px-3 font-medium whitespace-nowrap;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+  }
+  .btn-primary {
+    @apply border-ink bg-ink text-ground;
+  }
+  .btn-danger {
+    @apply text-danger;
+  }
+  .field {
+    @apply w-full rounded border border-line bg-surface px-2.5 py-1.5 text-ink;
+  }
+  .field::placeholder {
+    color: var(--muted);
+  }
+}
+
+/* Destello con el color de quien acaba de tocar la tarjeta. */
+@keyframes touched {
+  from {
+    box-shadow: 0 0 0 3px var(--person);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+.touched {
+  animation: touched 1.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  /* Sin animación el aviso sigue siendo visible: un borde fijo, no un destello. */
+  .touched {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--person);
+  }
+}

@@ -1,0 +1,38 @@
+# `docker compose up` levanta todo, sin configurar nada. Las credenciales por defecto son
+# solo para tu máquina: la base no se publica fuera de 127.0.0.1.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tasks
+      POSTGRES_DB: tasks
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo-desarrollo}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasks -d tasks -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    image: task-manager:local
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://tasks:${POSTGRES_PASSWORD:-solo-desarrollo}@db:5432/tasks
+      DEMO_RESET_MINUTES: ${DEMO_RESET_MINUTES:-30}
+      CREATE_BOARD_PER_MINUTE: ${CREATE_BOARD_PER_MINUTE:-10}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  db:
