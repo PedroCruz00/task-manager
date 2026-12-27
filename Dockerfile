@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # 1. Todas las dependencias, para compilar.
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
@@ -13,7 +13,7 @@ COPY packages packages
 RUN npm run build
 
 # 2. Solo las dependencias del servidor en producción.
-FROM node:22-slim AS deps
+FROM node:26-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
